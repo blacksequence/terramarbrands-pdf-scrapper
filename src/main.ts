@@ -274,7 +274,7 @@ const crawler = new PlaywrightCrawler({
 		},
 	],
 	launchContext: { launchOptions: { args: ['--disable-dev-shm-usage'] } },
-	failedRequestHandler: ({ request, error }) => {
+	failedRequestHandler: ({ request }, error) => {
 		stats.pagesFailed++;
 		log.warning('Page failed', { url: request.url, error: errorMessage(error) });
 	},
