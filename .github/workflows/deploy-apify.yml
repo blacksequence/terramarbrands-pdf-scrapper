@@ -16,6 +16,8 @@ jobs:
     build-test-deploy:
         runs-on: ubuntu-latest
         timeout-minutes: 20
+        env:
+            APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         steps:
             - uses: actions/checkout@v7
               with:
@@ -29,7 +31,5 @@ jobs:
             - run: npm run build
             - run: npm test
             - name: Push Actor to Apify
-              if: ${{ secrets.APIFY_TOKEN != '' }}
-              env:
-                  APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-              run: npx -y apify-cli@latest push --token "$APIFY_TOKEN"
+              if: ${{ env.APIFY_TOKEN != '' }}
+              run: npx -y apify-cli@latest push
