@@ -36,6 +36,8 @@ Only hosts listed in `documentHosts` (and their subdomains) are accepted, which 
 
 ## Verified sources
 
+A full local run on 2026-12-08 crawled 246 pages and stored all 190 PDFs, 830,805,479 bytes, with matching checksums and no failures.
+
 | Page                             | PDFs                                                                                                                                          |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`, `/consultancy`, `/services` | `webimages.terramarbrands.com.mx/documents/diciembre/banner-diciembre-mexico-2026-0{3..6}.pdf`                                                |

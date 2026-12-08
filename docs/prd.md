@@ -39,7 +39,7 @@ Apify Actor that downloads every public PDF linked from [terramarbrands.com.mx](
 | Mujeres Exitosas             | 2 book PDFs                       |
 | Product pages                | 175 of 227 SKUs have a data sheet |
 
-Total: 190 PDFs, about 680 MB. Counts change with site content.
+Total: 190 PDFs, 830,805,479 bytes (about 792 MiB). Counts change with site content.
 
 ## Success criteria
 
