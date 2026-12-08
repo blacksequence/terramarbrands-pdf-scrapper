@@ -25,6 +25,8 @@ jobs:
                   node-version: 24
                   cache: npm
             - run: npm ci
+              env:
+                  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
             - run: npm run validate
             - run: npm run lint
             - run: npm run build
