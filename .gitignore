@@ -6,6 +6,7 @@
 .zed
 .env
 .env.secrets
+.github/secrets.env
 dist
 node_modules
 apify_storage

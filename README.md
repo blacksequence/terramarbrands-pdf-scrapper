@@ -76,7 +76,7 @@ npm run predeploy
 npx apify-cli push
 ```
 
-The GitHub Actions deploy workflow pushes on every change to `main` once an `APIFY_TOKEN` repository secret exists.
+The GitHub Actions deploy workflow pushes on every change to `main` once an `APIFY_TOKEN` repository secret exists. See [GitHub Actions secrets](docs/github-actions-secrets.md) for the placeholder value and setup commands.
 
 ## Development
 
