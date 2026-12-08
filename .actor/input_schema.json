@@ -1,0 +1,93 @@
+{
+	"$schema": "https://apify.com/schemas/v1/input.ide.json",
+	"title": "Terramar Brands PDF Scraper",
+	"type": "object",
+	"schemaVersion": 1,
+	"properties": {
+		"startUrls": {
+			"title": "Start URLs",
+			"type": "array",
+			"description": "Pages where the crawl starts. Internal links are followed from these pages.",
+			"editor": "requestListSources",
+			"default": [{ "url": "https://www.terramarbrands.com.mx/" }]
+		},
+		"baseUrl": {
+			"title": "Site Base URL",
+			"type": "string",
+			"description": "Origin used to build product page URLs.",
+			"editor": "textfield",
+			"default": "https://www.terramarbrands.com.mx"
+		},
+		"apiBaseUrl": {
+			"title": "Product API Base URL",
+			"type": "string",
+			"description": "Public WCF API used to list product SKUs so their data sheets can be collected.",
+			"editor": "textfield",
+			"default": "https://terramarbrands.mx/wsTerramarV2/Service1.svc"
+		},
+		"documentHosts": {
+			"title": "Document Hosts",
+			"type": "array",
+			"description": "Only PDFs served from these domains and their subdomains are downloaded. Remove if the site links PDFs from other hosts.",
+			"editor": "stringList",
+			"items": { "type": "string" },
+			"default": ["terramarbrands.com.mx", "terramarbrands.mx"]
+		},
+		"crawlProductPages": {
+			"title": "Crawl Product Pages",
+			"type": "boolean",
+			"description": "Visit every product page to collect its technical data sheet PDF. The SKU list comes from the product API.",
+			"default": true
+		},
+		"productSkus": {
+			"title": "Product SKUs",
+			"type": "array",
+			"description": "Optional allowlist of SKUs. Leave empty to crawl every product returned by the API.",
+			"editor": "stringList",
+			"items": { "type": "string" },
+			"default": []
+		},
+		"storePdfFiles": {
+			"title": "Store PDF Files",
+			"type": "boolean",
+			"description": "Download each PDF into the key-value store. When disabled, the dataset still lists every PDF URL and its metadata.",
+			"default": true
+		},
+		"maxFileSizeMb": {
+			"title": "Max File Size (MB)",
+			"type": "integer",
+			"description": "PDFs larger than this are listed in the dataset but not downloaded. Set 0 for no limit.",
+			"default": 200,
+			"minimum": 0
+		},
+		"maxRequestsPerCrawl": {
+			"title": "Max Requests per Crawl",
+			"type": "integer",
+			"description": "Safety limit for rendered pages. A full run uses roughly 250 requests.",
+			"default": 500,
+			"minimum": 1
+		},
+		"maxConcurrency": {
+			"title": "Max Concurrency",
+			"type": "integer",
+			"description": "Number of browser pages rendered at once.",
+			"default": 2,
+			"minimum": 1
+		},
+		"requestTimeoutSecs": {
+			"title": "Request Timeout (s)",
+			"type": "integer",
+			"description": "Timeout for page loads and PDF downloads.",
+			"default": 120,
+			"minimum": 10
+		},
+		"proxyConfiguration": {
+			"title": "Proxy Configuration",
+			"type": "object",
+			"description": "Proxy settings. The site is public and does not require a proxy.",
+			"editor": "proxy",
+			"default": { "useApifyProxy": false }
+		}
+	},
+	"required": []
+}

@@ -1,0 +1,26 @@
+{
+	"$schema": "https://apify.com/schemas/v1/output.ide.json",
+	"actorOutputSchemaVersion": 1,
+	"title": "Terramar Brands PDF Scraper Output",
+	"description": "One dataset item per public PDF plus the stored files in the default key-value store.",
+	"properties": {
+		"pdfs": {
+			"type": "string",
+			"title": "PDF Index",
+			"description": "Every discovered PDF with its source page, size, checksum and storage location.",
+			"template": "{{links.apiDefaultDatasetUrl}}/items"
+		},
+		"files": {
+			"type": "string",
+			"title": "PDF Files",
+			"description": "Downloaded PDFs stored under the pdf- key prefix, plus the index and summary.",
+			"template": "{{links.apiDefaultKeyValueStoreUrl}}/keys"
+		},
+		"summary": {
+			"type": "string",
+			"title": "Run Summary",
+			"description": "Counts of pages crawled, PDFs found, files stored and failures.",
+			"template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+		}
+	}
+}

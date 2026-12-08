@@ -1,0 +1,17 @@
+{
+	"$schema": "https://apify.com/schemas/v1/actor.ide.json",
+	"actorSpecification": 1,
+	"name": "terramarbrands-pdf-scrapper",
+	"title": "Terramar Brands PDF Scraper",
+	"description": "Crawls terramarbrands.com.mx and its subpages and downloads every public PDF they link, including product data sheets. Stores PDF metadata in the dataset and the files in the key-value store.",
+	"version": "1.0",
+	"meta": {
+		"templateId": "ts-crawlee-playwright-chrome"
+	},
+	"input": "./input_schema.json",
+	"output": "./output_schema.json",
+	"storages": {
+		"dataset": "./dataset_schema.json"
+	},
+	"dockerfile": "../Dockerfile"
+}

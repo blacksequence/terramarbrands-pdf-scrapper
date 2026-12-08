@@ -1,0 +1,152 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"actorSpecification": 1,
+	"title": "Terramar Brands PDF Index",
+	"description": "One item per public PDF discovered on terramarbrands.com.mx. Each item carries the document URL, where it was found, its file metadata and the key-value store location of the downloaded bytes.",
+	"fields": {
+		"type": "object",
+		"properties": {
+			"url": {
+				"type": "string",
+				"title": "PDF URL",
+				"description": "Canonical URL of the PDF as linked by the site",
+				"example": "https://webimages.terramarbrands.com.mx/webpage/productos/fichasTecnicas/A.pdf"
+			},
+			"finalUrl": {
+				"type": "string",
+				"title": "Final URL",
+				"description": "URL after redirects were followed",
+				"example": "https://webimages.terramarbrands.com.mx/webpage/productos/fichasTecnicas/A.pdf"
+			},
+			"fileName": {
+				"type": "string",
+				"title": "File Name",
+				"description": "File name derived from the URL path",
+				"example": "A.pdf"
+			},
+			"title": {
+				"type": "string",
+				"title": "Title",
+				"description": "Anchor text or label shown next to the link",
+				"example": "Ver ficha técnica"
+			},
+			"sourcePage": {
+				"type": "string",
+				"title": "Source Page",
+				"description": "Page where the PDF link was found",
+				"example": "https://www.terramarbrands.com.mx/products/product/A"
+			},
+			"sourceType": {
+				"type": "string",
+				"title": "Source Type",
+				"description": "Whether the PDF was found on a regular page or a product page",
+				"enum": ["page", "product"],
+				"example": "product"
+			},
+			"sku": {
+				"type": "string",
+				"title": "SKU",
+				"description": "Product SKU when the PDF was found on a product page",
+				"example": "A"
+			},
+			"contentType": {
+				"type": "string",
+				"title": "Content Type",
+				"description": "Content type reported by the server",
+				"example": "application/pdf"
+			},
+			"sizeBytes": {
+				"type": "integer",
+				"title": "Size (bytes)",
+				"description": "Downloaded file size",
+				"example": 2177680
+			},
+			"sha256": {
+				"type": "string",
+				"title": "SHA-256",
+				"description": "Checksum of the downloaded file",
+				"example": "0f1d2c3b4a5968778695a4b3c2d1e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091"
+			},
+			"httpStatus": {
+				"type": "integer",
+				"title": "HTTP Status",
+				"description": "Status of the PDF download",
+				"example": 200
+			},
+			"status": {
+				"type": "string",
+				"title": "Status",
+				"description": "Outcome of the download",
+				"enum": ["stored", "not-stored", "skipped-too-large", "failed"],
+				"example": "stored"
+			},
+			"storageMode": {
+				"type": ["string", "null"],
+				"title": "Storage Mode",
+				"description": "single for one key-value store record, chunked when the file exceeds the 9 MB record limit",
+				"enum": ["single", "chunked", null]
+			},
+			"storageKeys": {
+				"type": "array",
+				"title": "Storage Keys",
+				"description": "Key-value store record keys holding the file, in order. Concatenating them reconstructs the PDF.",
+				"items": { "type": "string" }
+			},
+			"storageUrl": {
+				"type": ["string", "null"],
+				"title": "Storage URL",
+				"description": "Public URL of the first record when available"
+			},
+			"error": {
+				"type": "string",
+				"title": "Error",
+				"description": "Failure reason for status failed or skipped-too-large"
+			},
+			"scrapedAt": {
+				"type": "string",
+				"title": "Scraped At",
+				"description": "ISO timestamp of the discovery",
+				"example": "2026-12-08T00:00:00.000Z"
+			}
+		},
+		"required": [
+			"url",
+			"fileName",
+			"sourcePage",
+			"sourceType",
+			"status",
+			"scrapedAt"
+		]
+	},
+	"views": {
+		"overview": {
+			"title": "Overview",
+			"description": "Every PDF found, where it was linked and where it is stored.",
+			"transformation": {
+				"fields": [
+					"fileName",
+					"title",
+					"sourceType",
+					"sku",
+					"sizeBytes",
+					"status",
+					"url",
+					"sourcePage"
+				]
+			},
+			"display": {
+				"component": "table",
+				"properties": {
+					"fileName": { "label": "File", "format": "text" },
+					"title": { "label": "Title", "format": "text" },
+					"sourceType": { "label": "Source", "format": "text" },
+					"sku": { "label": "SKU", "format": "text" },
+					"sizeBytes": { "label": "Bytes", "format": "number" },
+					"status": { "label": "Status", "format": "text" },
+					"url": { "label": "PDF", "format": "link" },
+					"sourcePage": { "label": "Found on", "format": "link" }
+				}
+			}
+		}
+	}
+}
