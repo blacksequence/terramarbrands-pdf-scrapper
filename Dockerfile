@@ -3,9 +3,9 @@
 # You can also use any other image from Docker Hub.
 FROM apify/actor-node-playwright-chrome:24-1.65.2 AS builder
 
-# Copy just package.json and package-lock.json
+# Copy just the package manifests and npm config
 # to speed up the build using Docker layer cache.
-COPY --chown=myuser:myuser package*.json Dockerfile ./
+COPY --chown=myuser:myuser package*.json .npmrc Dockerfile ./
 
 # Install all dependencies. Don't audit to speed up the installation.
 RUN npm install --include=dev --audit=false
@@ -20,9 +20,9 @@ RUN npm run build
 # Create final image
 FROM apify/actor-node-playwright-chrome:24-1.65.2
 
-# Copy just package.json and package-lock.json
+# Copy just the package manifests and npm config
 # to speed up the build using Docker layer cache.
-COPY --chown=myuser:myuser package*.json ./
+COPY --chown=myuser:myuser package*.json .npmrc ./
 
 # Install NPM packages, skip optional and development dependencies to
 # keep the image small. Avoid logging too much and print the dependency

@@ -80,6 +80,10 @@ The product page renders its data sheet anchor only after the site's `ExisteRuta
 | KV `pdf-index.json` | Full manifest                               |
 | KV `SUMMARY`        | Page, PDF, storage and failure counts       |
 
+## Container build
+
+The Dockerfile copies `.npmrc` before each `npm install`. `.npmrc` sets `legacy-peer-deps=true` because `@apify/eslint-config@2.0.6` declares `eslint ^9` while the project uses eslint 10. Without that file the install fails with `ERESOLVE`; the production `--omit=dev` install fails too because peer resolution still reads devDependencies. Do not remove `.npmrc` from either `COPY` line.
+
 ## Failure modes
 
 | Failure                 | Behaviour                                                   |
