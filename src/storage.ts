@@ -5,7 +5,7 @@ export const PDF_CHUNK_BYTES = 8 * 1024 * 1024;
 
 export interface PdfStore {
 	setValue(key: string, value: Buffer, options?: { contentType?: string }): Promise<void>;
-	getPublicUrl(key: string): string;
+	getPublicUrl(key: string): string | Promise<string | undefined>;
 }
 
 export function buildPdfKey(fileName: string, sha256: string): string {
@@ -21,9 +21,9 @@ export function buildPdfKey(fileName: string, sha256: string): string {
 	return `pdf-${sha256.slice(0, 12)}-${slug}.pdf`;
 }
 
-function publicUrl(store: PdfStore, key: string): string | undefined {
+async function publicUrl(store: PdfStore, key: string): Promise<string | undefined> {
 	try {
-		return store.getPublicUrl(key);
+		return await store.getPublicUrl(key);
 	} catch {
 		return undefined;
 	}
@@ -32,7 +32,7 @@ function publicUrl(store: PdfStore, key: string): string | undefined {
 export async function storePdf(store: PdfStore, baseKey: string, bytes: Buffer): Promise<StoredFile> {
 	if (bytes.length <= MAX_KV_RECORD_BYTES) {
 		await store.setValue(baseKey, bytes, { contentType: 'application/pdf' });
-		const url = publicUrl(store, baseKey);
+		const url = await publicUrl(store, baseKey);
 		return { mode: 'single', keys: [baseKey], publicUrls: url ? [url] : [] };
 	}
 
@@ -45,7 +45,7 @@ export async function storePdf(store: PdfStore, baseKey: string, bytes: Buffer):
 		keys.push(key);
 	}
 
-	const urls = keys.map((key) => publicUrl(store, key));
+	const urls = await Promise.all(keys.map(async (key) => publicUrl(store, key)));
 	return { mode: 'chunked', keys, publicUrls: urls.filter((url): url is string => Boolean(url)) };
 }
 
