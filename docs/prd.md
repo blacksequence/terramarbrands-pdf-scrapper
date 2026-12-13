@@ -45,6 +45,7 @@ Total: 190 PDFs, 830,805,479 bytes (about 792 MiB). Counts change with site cont
 ## Success criteria
 
 - A default run indexes every PDF that a manual browse of the non-product pages finds
+- A run with an empty `startUrls` and product pages enabled indexes only the product data sheets
 - Enabling `crawlProductPages` and clearing `ignoreUrlPatterns` adds the product data sheets
 - The dataset reports `stored` for every PDF under the size limit
 - Re-running produces the same URLs with fresh checksums and no duplicates

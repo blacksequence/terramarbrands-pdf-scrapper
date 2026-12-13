@@ -36,9 +36,13 @@ describe('resolveConfig', () => {
 		]);
 	});
 
-	it('accepts string start URLs and falls back to the base URL when empty', () => {
+	it('accepts string start URLs and falls back to the base URL when omitted', () => {
 		expect(resolveConfig({ startUrls: ['https://example.com/a'] }).startUrls).toEqual(['https://example.com/a']);
-		expect(resolveConfig({ startUrls: [] }).startUrls).toEqual(['https://www.terramarbrands.com.mx/']);
+		expect(resolveConfig({}).startUrls).toEqual(['https://www.terramarbrands.com.mx/']);
+	});
+
+	it('keeps an explicitly empty start URL list', () => {
+		expect(resolveConfig({ startUrls: [] }).startUrls).toEqual([]);
 	});
 
 	it('treats a zero size limit as unlimited', () => {

@@ -26,7 +26,7 @@ function normalizeHosts(hosts: string[] | undefined): string[] {
 }
 
 function normalizeStartUrls(input: Input, baseUrl: string): string[] {
-	const raw = input.startUrls?.length ? input.startUrls : [{ url: `${baseUrl}/` }];
+	const raw = input.startUrls ?? [{ url: `${baseUrl}/` }];
 	const urls = raw
 		.map((entry) => (typeof entry === 'string' ? entry.trim() : (entry.url?.trim() ?? '')))
 		.filter(Boolean);

@@ -7,7 +7,7 @@
 		"startUrls": {
 			"title": "Start URLs",
 			"type": "array",
-			"description": "Pages where the crawl starts. Internal links are followed from these pages.",
+			"description": "Pages where the crawl starts. Internal links are followed from these pages. Leave the list empty to crawl only product pages.",
 			"editor": "requestListSources",
 			"default": [{ "url": "https://www.terramarbrands.com.mx/" }]
 		},

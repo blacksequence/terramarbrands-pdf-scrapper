@@ -16,7 +16,7 @@ The product catalogue page does not use anchors for product cards, so product pa
 1. Actor reads input, resolves defaults
 2. When `crawlProductPages` is enabled, GET {apiBaseUrl}/getDescripciones?depto=0 -> 227 SKUs; the default run skips this step
 3. PlaywrightCrawler starts with:
-     - startUrls (default: https://www.terramarbrands.com.mx/)
+     - startUrls (default: https://www.terramarbrands.com.mx/; an empty list means no site pages)
      - one request per non-ignored SKU when product-page crawling is enabled
 4. Each page is rendered, then scanned for PDF links; links matching `ignoreUrlPatterns` are dropped
 5. Internal anchors are enqueued (same host, no assets, no product pages, no ignored paths)
