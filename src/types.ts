@@ -3,6 +3,7 @@ export interface Input {
 	baseUrl?: string;
 	apiBaseUrl?: string;
 	documentHosts?: string[];
+	ignoreUrlPatterns?: string[];
 	crawlProductPages?: boolean;
 	productSkus?: string[];
 	storePdfFiles?: boolean;
@@ -25,6 +26,7 @@ export interface ResolvedConfig {
 	baseUrl: string;
 	apiBaseUrl: string;
 	documentHosts: string[];
+	ignoreUrlPatterns: string[];
 	crawlProductPages: boolean;
 	productSkus: string[];
 	storePdfFiles: boolean;

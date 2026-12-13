@@ -14,12 +14,12 @@ The product catalogue page does not use anchors for product cards, so product pa
 
 ```text
 1. Actor reads input, resolves defaults
-2. GET {apiBaseUrl}/getDescripciones?depto=0 -> 227 SKUs
+2. When `crawlProductPages` is enabled, GET {apiBaseUrl}/getDescripciones?depto=0 -> 227 SKUs; the default run skips this step
 3. PlaywrightCrawler starts with:
      - startUrls (default: https://www.terramarbrands.com.mx/)
-     - one request per SKU: {baseUrl}/products/product/{sku}
-4. Each page is rendered, then scanned for PDF links
-5. Internal anchors are enqueued (same host, no assets, no product pages)
+     - one request per non-ignored SKU when product-page crawling is enabled
+4. Each page is rendered, then scanned for PDF links; links matching `ignoreUrlPatterns` are dropped
+5. Internal anchors are enqueued (same host, no assets, no product pages, no ignored paths)
 6. Each unique PDF URL is probed, downloaded, hashed and stored
 7. Dataset items + pdf-index.json + SUMMARY are written
 ```
@@ -33,6 +33,8 @@ The product catalogue page does not use anchors for product cards, so product pa
 - absolute PDF URLs embedded in serialized JavaScript state, found by regular expression
 
 Only hosts listed in `documentHosts` (and their subdomains) are accepted, which keeps unrelated external documents out. Anchors are resolved against the page URL and deduplicated after stripping the fragment; the first non-empty anchor text becomes the item title.
+
+`ignoreUrlPatterns` is matched against both the full URL and its pathname, with `*` limited to one path segment and `**` spanning segments. The default `/webpage/productos/**` drops product data sheets even if a page links one directly.
 
 ## Verified sources
 
@@ -65,7 +67,9 @@ The product page renders its data sheet anchor only after the site's `ExisteRuta
 
 ## Crawl controls
 
-- `maxRequestsPerCrawl` defaults to 500; a full run is roughly 18 site pages + 227 product pages
+- `maxRequestsPerCrawl` defaults to 500; a full run is roughly 18 site pages, plus 227 product pages when `crawlProductPages` is enabled
+- `crawlProductPages` defaults to `false`, so a default run never requests `/products/product/*` or the product API
+- `ignoreUrlPatterns` defaults to `/webpage/productos/**`; a matching page is not enqueued and a matching PDF is not recorded or downloaded
 - `maxConcurrency` defaults to 2 and also caps simultaneous PDF transfers; each rendered page costs a few hundred MB, so raise it together with actor memory
 - image, font and media requests are aborted, cutting bandwidth and render time
 - product pages are seeded with `uniqueKey`, so redirects and duplicates do not re-render them

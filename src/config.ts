@@ -4,6 +4,8 @@ export const DEFAULTS = {
 	baseUrl: 'https://www.terramarbrands.com.mx',
 	apiBaseUrl: 'https://terramarbrands.mx/wsTerramarV2/Service1.svc',
 	documentHosts: ['terramarbrands.com.mx', 'terramarbrands.mx'],
+	ignoreUrlPatterns: ['/webpage/productos/**'],
+	crawlProductPages: false,
 	maxFileSizeMb: 200,
 	maxRequestsPerCrawl: 500,
 	maxConcurrency: 2,
@@ -31,6 +33,11 @@ function normalizeStartUrls(input: Input, baseUrl: string): string[] {
 	return [...new Set(urls)];
 }
 
+function normalizePatterns(patterns: string[] | undefined, fallback: string[]): string[] {
+	const source = patterns ?? fallback;
+	return [...new Set(source.map((pattern) => String(pattern).trim()).filter((pattern) => pattern.length > 0))];
+}
+
 function normalizeSkus(skus: string[] | undefined): string[] {
 	return [...new Set((skus ?? []).map((sku) => String(sku).trim()).filter(Boolean))];
 }
@@ -50,7 +57,8 @@ export function resolveConfig(input: Input = {}): ResolvedConfig {
 		baseUrl,
 		apiBaseUrl,
 		documentHosts: normalizeHosts(input.documentHosts),
-		crawlProductPages: input.crawlProductPages ?? true,
+		ignoreUrlPatterns: normalizePatterns(input.ignoreUrlPatterns, DEFAULTS.ignoreUrlPatterns),
+		crawlProductPages: input.crawlProductPages ?? DEFAULTS.crawlProductPages,
 		productSkus: normalizeSkus(input.productSkus),
 		storePdfFiles: input.storePdfFiles ?? true,
 		maxFileSizeMb,

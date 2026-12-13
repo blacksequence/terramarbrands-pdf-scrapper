@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractPdfLinks } from '../src/extract.js';
+import { createIgnoreMatcher, extractPdfLinks } from '../src/extract.js';
 
 const HOSTS = ['terramarbrands.com.mx', 'terramarbrands.mx'];
 const PAGE_URL = 'https://www.terramarbrands.com.mx/catalog';
@@ -94,5 +94,50 @@ describe('extractPdfLinks', () => {
         `);
 
 		expect(links).toEqual([]);
+	});
+
+	it('drops PDF links that match an ignore pattern', () => {
+		const links = extractPdfLinks(
+			`
+            <a href="https://webimages.terramarbrands.com.mx/webpage/productos/fichasTecnicas/19011.pdf">Ver ficha técnica</a>
+            <a href="https://webimages.terramarbrands.com.mx/documents/CATALOGO_TERRAMAR.pdf">CATÁLOGO</a>
+        `,
+			PAGE_URL,
+			{ documentHosts: HOSTS, ignoreUrlPatterns: ['/webpage/productos/**'] },
+		);
+
+		expect(links).toEqual([
+			{
+				url: 'https://webimages.terramarbrands.com.mx/documents/CATALOGO_TERRAMAR.pdf',
+				title: 'CATÁLOGO',
+			},
+		]);
+	});
+
+	it('keeps every PDF when the ignore list is empty', () => {
+		const links = extractPdfLinks(
+			'<a href="https://webimages.terramarbrands.com.mx/webpage/productos/fichasTecnicas/19011.pdf">Ficha</a>',
+			PAGE_URL,
+			{ documentHosts: HOSTS, ignoreUrlPatterns: [] },
+		);
+
+		expect(links).toHaveLength(1);
+	});
+});
+
+describe('createIgnoreMatcher', () => {
+	it('matches patterns against the full URL and the path', () => {
+		const ignored = createIgnoreMatcher(['/webpage/productos/**', '**/old/*.pdf']);
+
+		expect(ignored('https://webimages.terramarbrands.com.mx/webpage/productos/fichasTecnicas/19011.pdf')).toBe(
+			true,
+		);
+		expect(ignored('https://terramarbrands.mx/assets/old/guide.pdf')).toBe(true);
+		expect(ignored('https://terramarbrands.mx/documents/CATALOGO.pdf')).toBe(false);
+	});
+
+	it('treats a missing or empty pattern list as a no-op', () => {
+		expect(createIgnoreMatcher()('https://terramarbrands.mx/a.pdf')).toBe(false);
+		expect(createIgnoreMatcher([])('https://terramarbrands.mx/a.pdf')).toBe(false);
 	});
 });

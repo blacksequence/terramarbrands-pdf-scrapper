@@ -33,11 +33,19 @@
 			"items": { "type": "string" },
 			"default": ["terramarbrands.com.mx", "terramarbrands.mx"]
 		},
+		"ignoreUrlPatterns": {
+			"title": "Ignore URL Patterns",
+			"type": "array",
+			"description": "Glob patterns matched against a page URL and its path. Matching pages are not crawled and matching PDFs are not downloaded. Supports * and **. Defaults to the product data sheet folder; clear the list to include those PDFs.",
+			"editor": "stringList",
+			"items": { "type": "string" },
+			"default": ["/webpage/productos/**"]
+		},
 		"crawlProductPages": {
 			"title": "Crawl Product Pages",
 			"type": "boolean",
-			"description": "Visit every product page to collect its technical data sheet PDF. The SKU list comes from the product API.",
-			"default": true
+			"description": "Visit every product page to collect its technical data sheet PDF. Disabled by default; enable it to include product data sheets.",
+			"default": false
 		},
 		"productSkus": {
 			"title": "Product SKUs",

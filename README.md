@@ -1,8 +1,8 @@
 # Terramar Brands PDF Scraper
 
-Apify Actor that crawls [terramarbrands.com.mx](https://www.terramarbrands.com.mx/) and every page it links, then downloads all public PDFs: catalogues, promotional flyers, career programmes, books, support material and the technical data sheet linked from each product page.
+Apify Actor that crawls [terramarbrands.com.mx](https://www.terramarbrands.com.mx/) and every page it links, then downloads all public PDFs: catalogues, promotional flyers, career programmes, books and support material. Product data sheets are opt-in: product-page crawling is disabled by default, and the `/webpage/productos/**` path is ignored by default.
 
-The site is a React single-page app, so the crawler renders each page with Playwright before reading its links. Product pages are not reachable by link, so their SKUs come from the site's public product API.
+The site is a React single-page app, so the crawler renders each page with Playwright before reading its links. Product pages are not reachable by link, so their SKUs come from the site's public product API when product-page crawling is enabled.
 
 ## What a run collects
 
@@ -13,7 +13,7 @@ The site is a React single-page app, so the crawler renders each page with Playw
 | Únete / career               | Linaje programme                                                                           |
 | Materiales de apoyo          | Support material                                                                           |
 | Mujeres Exitosas             | Book editions I and II                                                                     |
-| Every product page           | Technical data sheet (`fichasTecnicas/<SKU>.pdf`)                                          |
+| Every product page           | Technical data sheet (`fichasTecnicas/<SKU>.pdf`), opt-in and off by default               |
 
 ## Output
 
@@ -50,7 +50,8 @@ Files larger than the 9 MB platform record limit are split into `…part-0000`, 
 | `baseUrl`             | string  | `https://www.terramarbrands.com.mx`                   | Origin used to build product page URLs                                      |
 | `apiBaseUrl`          | string  | `https://terramarbrands.mx/wsTerramarV2/Service1.svc` | Product API used to list SKUs                                               |
 | `documentHosts`       | array   | `terramarbrands.com.mx`, `terramarbrands.mx`          | Only PDFs on these domains and their subdomains are downloaded              |
-| `crawlProductPages`   | boolean | `true`                                                | Visit every product page for its data sheet                                 |
+| `ignoreUrlPatterns`   | array   | `/webpage/productos/**`                               | Glob patterns; matching pages are not crawled and matching PDFs are skipped |
+| `crawlProductPages`   | boolean | `false`                                               | Opt in to visiting every product page for its data sheet                    |
 | `productSkus`         | array   | `[]`                                                  | Optional SKU allowlist; empty means every product                           |
 | `storePdfFiles`       | boolean | `true`                                                | Download PDFs; disable to collect URLs only                                 |
 | `maxFileSizeMb`       | integer | `200`                                                 | Larger PDFs are listed but not downloaded; `0` removes the limit            |
@@ -90,5 +91,7 @@ npm run predeploy # validate + test + lint + build
 ## Notes
 
 - Digital flipbooks on `/digitalcatalog` and `/digitalmagazine` are hosted by iPaper and are not PDF files, so they are out of scope.
-- Monthly banners and product data sheets change on the site; the crawler discovers them on every run instead of using a fixed list.
-- The site's product pages show a data sheet link only when the CDN file exists, so missing sheets are skipped automatically.
+- `ignoreUrlPatterns` accepts `*` (within a path segment) and `**` (across segments) and tests both the full URL and its path. Clear the list to download everything the crawl finds.
+- Product data sheets are skipped twice by default: product pages are not crawled, and the `/webpage/productos/**` pattern filters any product PDF that another page links.
+- Monthly banners change on the site; the crawler discovers them on every run instead of using a fixed list.
+- The site's product pages show a data sheet link only when the CDN file exists, so missing sheets are skipped automatically when product-page crawling is enabled.

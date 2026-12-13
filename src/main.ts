@@ -6,7 +6,7 @@ import { Actor, log } from 'apify';
 
 import { resolveConfig } from './config.js';
 import { downloadPdf, fetchDeclaredSize, FileTooLargeError } from './download.js';
-import { canonicalizeUrl, extractPdfLinks } from './extract.js';
+import { canonicalizeUrl, createIgnoreMatcher, extractPdfLinks } from './extract.js';
 import { buildPdfItem, fileNameFromUrl } from './item.js';
 import { fetchProductSkus } from './products.js';
 import { buildPdfKey, storePdf } from './storage.js';
@@ -89,6 +89,7 @@ await Actor.init();
 const input = (await Actor.getInput<Input>()) ?? {};
 const config = resolveConfig(input);
 const store = await Actor.openKeyValueStore();
+const isIgnoredUrl = createIgnoreMatcher(config.ignoreUrlPatterns);
 
 const stats: Stats = {
 	pagesCrawled: 0,
@@ -109,6 +110,7 @@ log.info('Starting Terramar Brands PDF scrape', {
 	startUrls: config.startUrls,
 	baseUrl: config.baseUrl,
 	documentHosts: config.documentHosts,
+	ignoreUrlPatterns: config.ignoreUrlPatterns,
 	crawlProductPages: config.crawlProductPages,
 	storePdfFiles: config.storePdfFiles,
 	maxFileSizeMb: config.maxFileSizeMb,
@@ -197,7 +199,10 @@ function pageHandler(sourceType: PdfSource['sourceType']) {
 
 		await renderPage(page);
 		const html = await page.content();
-		const links = extractPdfLinks(html, pageUrl, { documentHosts: config.documentHosts });
+		const links = extractPdfLinks(html, pageUrl, {
+			documentHosts: config.documentHosts,
+			ignoreUrlPatterns: config.ignoreUrlPatterns,
+		});
 		const source: PdfSource = {
 			sourcePage: pageUrl,
 			sourceType,
@@ -219,6 +224,7 @@ function pageHandler(sourceType: PdfSource['sourceType']) {
 						if (url.hostname !== hostname) return null;
 						if (ASSET_PATH.test(url.pathname)) return null;
 						if (url.pathname.startsWith('/products/product/')) return null;
+						if (isIgnoredUrl(candidate.url)) return null;
 						return candidate;
 					} catch {
 						return null;
@@ -282,11 +288,13 @@ const crawler = new PlaywrightCrawler({
 
 const requests = [
 	...config.startUrls.map((url) => ({ url, userData: { label: 'PAGE' }, uniqueKey: `page:${url}` })),
-	...skus.map((sku) => ({
-		url: `${config.baseUrl}/products/product/${encodeURIComponent(sku)}`,
-		userData: { label: 'PRODUCT', sku },
-		uniqueKey: `product:${sku}`,
-	})),
+	...skus
+		.map((sku) => ({
+			url: `${config.baseUrl}/products/product/${encodeURIComponent(sku)}`,
+			userData: { label: 'PRODUCT', sku },
+			uniqueKey: `product:${sku}`,
+		}))
+		.filter(({ url }) => !isIgnoredUrl(url)),
 ];
 
 let crawlerError: unknown;

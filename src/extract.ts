@@ -4,11 +4,13 @@ import type { PdfLink } from './types.js';
 
 export interface ExtractOptions {
 	documentHosts: string[];
+	ignoreUrlPatterns?: string[];
 }
 
 const PDF_SUFFIX = /\.pdf$/i;
 const EMBEDDED_PDF_URL = /https?:\/\/[^\s"'<>\\)]+?\.pdf(?![\w.-])(?:\?[^\s"'<>\\)]*)?/gi;
 const MAX_TITLE_LENGTH = 200;
+const REGEX_SPECIALS = /[.+^${}()|[\]\\]/g;
 
 export function normalizeText(value: string): string {
 	return value.replace(/\s+/g, ' ').trim();
@@ -31,6 +33,29 @@ export function canonicalizeUrl(rawUrl: string, baseUrl: string): string | null 
 	} catch {
 		return null;
 	}
+}
+
+function globToRegExp(pattern: string): RegExp {
+	const source = pattern
+		.replace(REGEX_SPECIALS, '\\$&')
+		.split('**')
+		.map((part) => part.replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]'))
+		.join('.*');
+	return new RegExp(`^${source}$`, 'i');
+}
+
+export function createIgnoreMatcher(patterns: string[] = []): (url: string) => boolean {
+	const regexps = patterns.map(globToRegExp);
+	if (regexps.length === 0) return () => false;
+
+	return (url: string): boolean => {
+		try {
+			const { pathname } = new URL(url);
+			return regexps.some((regexp) => regexp.test(url) || regexp.test(pathname));
+		} catch {
+			return false;
+		}
+	};
 }
 
 export function isPdfUrl(url: string): boolean {
@@ -56,11 +81,19 @@ export function isAllowedHost(url: string, documentHosts: string[]): boolean {
 export function extractPdfLinks(html: string, pageUrl: string, options: ExtractOptions): PdfLink[] {
 	const $ = cheerio.load(html);
 	const found = new Map<string, string>();
+	const isIgnored = createIgnoreMatcher(options.ignoreUrlPatterns);
 
 	const add = (rawUrl: string | undefined, title: string) => {
 		if (!rawUrl) return;
 		const canonical = canonicalizeUrl(rawUrl, pageUrl);
-		if (!canonical || !isPdfUrl(canonical) || !isAllowedHost(canonical, options.documentHosts)) return;
+		if (
+			!canonical ||
+			!isPdfUrl(canonical) ||
+			!isAllowedHost(canonical, options.documentHosts) ||
+			isIgnored(canonical)
+		) {
+			return;
+		}
 		const cleanTitle = normalizeText(title).slice(0, MAX_TITLE_LENGTH);
 		const existing = found.get(canonical);
 		if (existing === undefined || (existing.length === 0 && cleanTitle.length > 0)) {

@@ -24,6 +24,7 @@ describe('input schema', () => {
 		expect(schema.properties.baseUrl.default).toBe(config.baseUrl);
 		expect(schema.properties.apiBaseUrl.default).toBe(config.apiBaseUrl);
 		expect(schema.properties.documentHosts.default).toEqual(config.documentHosts);
+		expect(schema.properties.ignoreUrlPatterns.default).toEqual(config.ignoreUrlPatterns);
 		expect(schema.properties.crawlProductPages.default).toBe(config.crawlProductPages);
 		expect(schema.properties.storePdfFiles.default).toBe(config.storePdfFiles);
 		expect(schema.properties.maxFileSizeMb.default).toBe(config.maxFileSizeMb);

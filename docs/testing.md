@@ -10,15 +10,15 @@ last_modified: 2026-12-08
 npm test
 ```
 
-| File                    | Covers                                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------------------------- |
-| `test/extract.test.ts`  | Anchor, iframe, object, link and embedded-JSON discovery; host allowlist; dedupe; label cleanup |
-| `test/download.test.ts` | PDF header validation, retries on 5xx, no retry on 4xx, size limit, declared-size probe         |
-| `test/storage.test.ts`  | Key naming, single-record storage, chunking above 9 MB, byte-exact reassembly                   |
-| `test/config.test.ts`   | Defaults, URL normalization, SKU normalization, minimums, unlimited size                        |
-| `test/products.test.ts` | Product API parsing and failure handling                                                        |
-| `test/item.test.ts`     | File-name derivation and dataset item shape per status                                          |
-| `test/schemas.test.ts`  | Input schema defaults match runtime, dataset schema matches emitted items                       |
+| File                    | Covers                                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `test/extract.test.ts`  | Anchor, iframe, object, link and embedded-JSON discovery; host allowlist; ignore patterns; dedupe; label cleanup |
+| `test/download.test.ts` | PDF header validation, retries on 5xx, no retry on 4xx, size limit, declared-size probe                          |
+| `test/storage.test.ts`  | Key naming, single-record storage, chunking above 9 MB, byte-exact reassembly                                    |
+| `test/config.test.ts`   | Defaults, URL normalization, SKU and pattern normalization, minimums, unlimited size                             |
+| `test/products.test.ts` | Product API parsing and failure handling                                                                         |
+| `test/item.test.ts`     | File-name derivation and dataset item shape per status                                                           |
+| `test/schemas.test.ts`  | Input schema defaults match runtime, dataset schema matches emitted items                                        |
 
 No test uses the network or a browser; fetch is injected and the key-value store is a fake.
 
@@ -83,3 +83,5 @@ Then run with default input on Apify and confirm:
 - Set `storePdfFiles: false`: dataset lists URLs with `status: "not-stored"`
 - Set `maxFileSizeMb: 1`: every real PDF is `skipped-too-large`
 - Set `apiBaseUrl` to an unreachable host: a warning is logged and the page crawl still completes
+- Leave `crawlProductPages` at its default `false`: `SUMMARY.skusCrawled` is 0 and no product page is requested
+- Set `ignoreUrlPatterns` to `["/webpage/productos/**"]`, enable product pages and request one SKU: the product page is crawled but its data sheet is not recorded; clear the list and the same run records it

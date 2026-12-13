@@ -10,7 +10,8 @@ describe('resolveConfig', () => {
 		expect(config.apiBaseUrl).toBe('https://terramarbrands.mx/wsTerramarV2/Service1.svc');
 		expect(config.startUrls).toEqual(['https://www.terramarbrands.com.mx/']);
 		expect(config.documentHosts).toEqual(['terramarbrands.com.mx', 'terramarbrands.mx']);
-		expect(config.crawlProductPages).toBe(true);
+		expect(config.ignoreUrlPatterns).toEqual(['/webpage/productos/**']);
+		expect(config.crawlProductPages).toBe(false);
 		expect(config.storePdfFiles).toBe(true);
 		expect(config.maxRequestsPerCrawl).toBe(500);
 		expect(config.maxConcurrency).toBe(2);
@@ -62,5 +63,17 @@ describe('resolveConfig', () => {
 		const config = resolveConfig({ documentHosts: ['.TerramarBrands.com.mx', 'terramarbrands.mx', ''] });
 
 		expect(config.documentHosts).toEqual(['terramarbrands.com.mx', 'terramarbrands.mx']);
+	});
+
+	it('trims and deduplicates ignore patterns', () => {
+		const config = resolveConfig({
+			ignoreUrlPatterns: [' /webpage/productos/** ', '/webpage/productos/**', '', '/docs/*.pdf'],
+		});
+
+		expect(config.ignoreUrlPatterns).toEqual(['/webpage/productos/**', '/docs/*.pdf']);
+	});
+
+	it('keeps an explicitly empty ignore list', () => {
+		expect(resolveConfig({ ignoreUrlPatterns: [] }).ignoreUrlPatterns).toEqual([]);
 	});
 });

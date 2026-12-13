@@ -2,7 +2,7 @@
 	"name": "terramarbrands-pdf-scrapper",
 	"version": "1.0.0",
 	"type": "module",
-	"description": "Crawls terramarbrands.com.mx and downloads every public PDF it links, including product data sheets.",
+	"description": "Crawls terramarbrands.com.mx and downloads every public PDF it links; product data sheets are opt-in.",
 	"engines": {
 		"node": ">=20.0.0"
 	},
